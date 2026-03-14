@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tarjeta de Amor Animada</title>
+<style>
+  body { margin: 0; overflow: hidden; background: black; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let width = window.innerWidth;
+let height = window.innerHeight;
+canvas.width = width;
+canvas.height = height;
+
+// Corazones pequeños
+let hearts = [];
+const colors = ["red","pink","magenta","yellow","white"];
+for(let i=0;i<50;i++){
+  hearts.push({
+    x: Math.random()*width,
+    y: Math.random()*height,
+    vx: (Math.random()-0.5)*4,
+    vy: (Math.random()-0.5)*4,
+    color: colors[Math.floor(Math.random()*colors.length)]
+  });
+}
+
+// Latido corazón gigante
+let beat = 1;
+let beatDir = 1;
+
+// Función para dibujar corazón gigante
+function drawBigHeart(scale){
+  ctx.fillStyle = 'red';
+  ctx.beginPath();
+  for(let t=0;t<360;t+=1){
+    let rad = t * Math.PI/180;
+    let x = 16*Math.pow(Math.sin(rad),3);
+    let y = 13*Math.cos(rad)-5*Math.cos(2*rad)-2*Math.cos(3*rad)-Math.cos(4*rad);
+    x = width/2 + x*scale;
+    y = height/2 - y*scale;
+    ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  // Mensaje en el centro
+  ctx.fillStyle = "pink";
+  ctx.font = "50px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("TE AMO ❤️", width/2, height/2 + 10);
+}
+
+// Animación
+function animate(){
+  ctx.clearRect(0,0,width,height);
+
+  // Dibujar corazones pequeños
+  hearts.forEach(h=>{
+    ctx.fillStyle = h.color;
+    ctx.font = "30px Arial";
+    ctx.fillText("❤️", h.x, h.y);
+    h.x += h.vx;
+    h.y += h.vy;
+    if(h.x<0||h.x>width) h.vx *= -1;
+    if(h.y<0||h.y>height) h.vy *= -1;
+    // Cambiar color aleatorio
+    if(Math.random()<0.02) h.color = colors[Math.floor(Math.random()*colors.length)];
+  });
+
+  // Dibujar corazón gigante con latido
+  let scale = 15 * beat;
+  drawBigHeart(scale);
+  beat += 0.02*beatDir;
+  if(beat>1.2||beat<0.8) beatDir*=-1;
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// Ajustar tamaño si cambia la ventana
+window.addEventListener('resize', ()=>{
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = width;
+  canvas.height = height;
+});
+</script>
+</body>
+</html>
+
